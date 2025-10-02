@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>My first three.js app</title>
+    <style>
+      body { margin: 0; }
+      .right {
+        float: right;
+        margin: 2em;
+      }
+    </style>
+  </head>
+  <body>
+<!--    <script type="module" src="lib/extrude.js"></script> -->
+    <script type="module">
+      // ---------- ----------
+// IMPORT - threejs and any addons I want to use
+// ---------- ----------
+import * as THREE from 'three';
+// ---------- ----------
+// SCENE, CAMERA, RENDERER
+// ---------- ----------
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(50, 32 / 24, 0.1, 1000);
+const renderer = new THREE.WebGLRenderer();
+var ZupGroup = new THREE.Group();
+renderer.setSize(640, 480, false);
+
+(document.querySelector('#demo') || document.body).appendChild(renderer.domElement);
+// ---------- ----------
+// VECTOR2 POINTS / SHAPE
+// ---------- ----------
+const myShape = new THREE.Shape();
+myShape.moveTo(2, 2).lineTo(5, 2).lineTo(5, 5).lineTo(2,5).closePath();
+
+const hole = new THREE.Shape();
+hole.moveTo(3,3).lineTo(4,3).lineTo(4,4).lineTo(3,4).closePath();
+
+var extrudeSettings = {
+	steps: 1,
+	depth: 0.75,
+	bevelEnabled: false,
+	bevelThickness: 0.1 ,
+	bevelSize: 1,
+	bevelOffset: 0,
+	bevelSegments: 1,
+  angle: 0,
+  yax: -3.5
+};
+ZupGroup.rotateX(-Math.PI/2);
+myShape.holes = [hole];
+
+function redraw() {
+    scene.clear();
+    ZupGroup.clear();
+    console.log("in redraw " + extrudeSettings['depth'] + " -> " + JSON.stringify(extrudeSettings));
+    // ---------- ----------
+    // GEOMETRY
+    // ---------- ----------
+    const geometry = new THREE.ExtrudeGeometry(myShape,extrudeSettings);
+    // ---------- ----------
+    // OBJECTS
+    // ---------- ----------
+//    scene.add( new THREE.GridHelper(10, 10) );
+    const mesh1 = new THREE.Mesh(geometry, new THREE.MeshNormalMaterial() );
+    ZupGroup.add(mesh1);
+    scene.add(ZupGroup);
+    // ---------- ----------
+    // RENDER
+    // ---------- ----------
+    camera.position.set(3.5 + 7 * Math.sin(Math.PI * extrudeSettings.angle )
+        ,3.5 + 7 * Math.cos(Math.PI * extrudeSettings.angle), extrudeSettings.yax  );
+    camera.lookAt(3.5, extrudeSettings.depth/2, extrudeSettings.yax);
+    renderer.render(scene, camera);
+    displaySetings();
+}
+redraw();
+
+function displaySetings() {
+      document.querySelector("#result").innerHTML = `dept: ${extrudeSettings.depth} <br/>
+        angle: ${extrudeSettings.angle} 
+        x: ${(3.5 + 7 * Math.sin(Math.PI * extrudeSettings.angle)).toFixed(2) } y: ${(7 * Math.cos(Math.PI * extrudeSettings.angle)).toFixed(2)} <br/>
+        yax: ${(extrudeSettings.yax) }`;
+
+}
+
+var range = document.querySelector("#bedepth");
+var angle = document.querySelector("#angle");
+var yax = document.querySelector("#yax");
+
+range.addEventListener("input", evt => {console.log(range.value);
+    extrudeSettings = {...extrudeSettings, depth: range.value};
+    redraw();
+}, range );
+
+angle.addEventListener("input", evt => {console.log(angle.value);
+    extrudeSettings = {...extrudeSettings, angle: angle.value};
+    redraw();
+});
+
+yax.addEventListener("input", evt => {console.log(yax.value);
+    extrudeSettings = {...extrudeSettings, yax: yax.value};
+    redraw();
+});
+    </script>
+    <div class="input right">
+      <div>
+        <input type="range" max="2" min="0" step="0.02" value="0.8" id="bedepth" >
+        <label for="bedepth">depth</label>
+  
+      </div>
+      <div>
+        <input type="range" max="1" min="-1" step="0.02" value="0" id="angle" >
+        <label for="angle">angle</label>
+  
+      </div>
+      <div>
+        <input type="range" max="10" min="-10" step="0.1" value="-3.5" id="yax" >
+        <label for="yax">y-ax</label>
+  
+      </div>
+      <div id="result">
+
+      </div>
+    </div>
+  </body>
+</html>
